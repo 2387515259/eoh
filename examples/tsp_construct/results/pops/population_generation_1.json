@@ -1,0 +1,62 @@
+[
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    ratio_scores = current_distances / (destination_distances + 1e-10)\n    min_index = np.argmin(ratio_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.30341,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a score that combines the geometric mean of distances to the current and destination nodes, weighted by a logarithmic penalty based on the node's isolation from other unvisited nodes.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    geo_mean = np.sqrt(current_distances * destination_distances)\n    \n    isolation_penalty = np.log(1 + np.min(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1))\n    \n    scores = geo_mean * isolation_penalty\n    \n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.60788,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a score that considers the ratio of distance to the current node versus the distance to the destination node, then applies a random perturbation factor to avoid local minima and chooses the node with the minimum perturbed score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    ratio_scores = current_distances / (destination_distances + 1e-10)\n    perturbation = 1 + 0.2 * np.random.rand(len(unvisited_nodes))\n    perturbed_scores = ratio_scores * perturbation\n    \n    min_index = np.argmin(perturbed_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.62542,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a weighted combination of the distance to the current node and the distance to the destination node, then chooses the node with the minimum combined score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weights = 0.7 * current_distances + 0.3 * destination_distances\n    \n    min_index = np.argmin(weights)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.04521,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a score that combines the minimum distance to any unvisited node and the node's centrality within the unvisited set, then chooses the node with the minimum score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    min_distances = np.min(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1)\n    centrality = np.mean(distance_matrix[unvisited_nodes], axis=1)\n    \n    scores = 0.5 * current_distances + 0.3 * min_distances + 0.2 * centrality\n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.09006,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a weighted score that combines the distance to the current node and the distance to the destination node with configurable weights, then applies a logarithmic scaling factor to balance exploration and exploitation.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weight_current = 0.7\n    weight_destination = 0.3\n    combined_scores = weight_current * current_distances + weight_destination * destination_distances\n    \n    log_scaling = 1.5 * np.log(1 + combined_scores / np.min(combined_scores))\n    scaled_scores = combined_scores * log_scaling\n    \n    perturbation = 1 + 0.15 * np.random.rand(len(unvisited_nodes))\n    perturbed_scores = scaled_scores * perturbation\n    \n    min_index = np.argmin(perturbed_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.24015,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a score that combines the distance from the current node, the distance to the destination node, and the node's centrality (measured by its average distance to all other unvisited nodes), with dynamic weights that adjust based on the number of remaining unvisited nodes.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    n_remaining = len(unvisited_nodes)\n    progress_ratio = 1 - (n_remaining / (n_remaining + 5))\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    centrality_scores = np.mean(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1)\n    \n    proximity_weight = 0.7 - (0.2 * progress_ratio)\n    destination_weight = 0.2 + (0.1 * progress_ratio)\n    centrality_weight = 0.1 + (0.1 * progress_ratio)\n    \n    scores = (proximity_weight * current_distances + \n              destination_weight * destination_distances + \n              centrality_weight * centrality_scores)\n    \n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.24381,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    geo_mean = np.sqrt(current_distances * destination_distances)\n    \n    min_index = np.argmin(geo_mean)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.31099,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a score that combines the distance from the current node, the distance to the destination node, and the node's isolation (measured by its minimum distance to any other unvisited node), with weights that adjust based on the progress of the route.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    n_remaining = len(unvisited_nodes)\n    progress = 1 - (n_remaining / (n_remaining + 3))\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    isolation_scores = np.min(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1)\n    \n    proximity_weight = 0.6 - (0.2 * progress)\n    destination_weight = 0.3 + (0.1 * progress)\n    isolation_weight = 0.1 + (0.1 * progress)\n    \n    scores = (proximity_weight * current_distances + \n              destination_weight * destination_distances + \n              isolation_weight * isolation_scores)\n    \n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.40397,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a weighted score that considers the distance from the current node, the distance to the destination node, and the node's isolation from other unvisited nodes.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    isolation = np.max(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1)\n    \n    scores = 0.6 * current_distances + 0.3 * destination_distances + 0.1 * isolation\n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 7.44761,
+          "other_inf": null
+     }
+]

@@ -1,0 +1,6 @@
+{
+     "algorithm": "```",
+     "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Combine factors with weighted coefficients\n    scores = (0.7 * (1 - ratio)) + (0.3 * (1 - diff / np.max(diff)))\n    \n    # Apply moderate bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 0.8\n    \n    return scores",
+     "objective": 0.00936,
+     "other_inf": null
+}

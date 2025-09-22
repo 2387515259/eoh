@@ -1,0 +1,6 @@
+{
+     "algorithm": "Novel score function combining a logistic transformation of the normalized remaining capacity, an exponential penalty for overcapacity, a Gaussian bonus for perfect fits, and a linear efficiency term based on bin utilization.",
+     "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    normalized_remaining = remaining_after / (bins + 1e-10)\n    \n    logistic_utility = 1 / (1 + np.exp(-8 * (normalized_remaining - 0.4)))\n    \n    overcapacity_penalty = np.where(bins > 1.8 * item, -1500 * np.exp(-(bins - 2.2 * item) / (0.5 * item + 1e-10)), 0)\n    \n    perfect_fit_bonus = 12000 * np.exp(-(remaining_after / (0.08 * item + 1e-10)) ** 2.5)\n    \n    utilization_efficiency = (bins - remaining_after) / (bins + 1e-10) * 75\n    \n    scores = logistic_utility * 1200 + overcapacity_penalty + perfect_fit_bonus + utilization_efficiency\n    return scores",
+     "objective": 0.01821,
+     "other_inf": null
+}

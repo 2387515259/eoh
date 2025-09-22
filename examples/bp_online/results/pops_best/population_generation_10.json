@@ -1,0 +1,6 @@
+{
+     "algorithm": "The new algorithm uses a combination of a shifted logistic function to reward bins with moderate remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean to balance efficiency and capacity utilization.",
+     "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    logistic_utility = 820 / (1 + np.exp(-10 * (normalized_remaining - 0.22)))\n    \n    fit_tolerance = np.abs(remaining) / (item + 1e-10)\n    gaussian_bonus = 1950 * np.exp(-(fit_tolerance / 0.035) ** 2.8)\n    \n    size_ratio = bins / (item + 1e-10)\n    log_penalty = -1100 * np.log1p(np.maximum(0, size_ratio - 3.2))\n    \n    geometric_mean = np.sqrt(bins * item)\n    dynamic_adjust = 180 * np.log1p(geometric_mean / np.mean(bins)) * (0.8 - normalized_remaining)\n    \n    scores = logistic_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+     "objective": 0.00755,
+     "other_inf": null
+}

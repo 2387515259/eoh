@@ -1,0 +1,122 @@
+[
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Combine factors with weighted coefficients\n    scores = (0.7 * (1 - ratio)) + (0.3 * (1 - diff / np.max(diff)))\n    \n    # Apply moderate bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 0.8\n    \n    return scores",
+          "objective": 0.00936,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a logistic transformation of the normalized remaining capacity, an exponential penalty for overcapacity, a Gaussian bonus for perfect fits, and a linear efficiency term based on bin utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    normalized_remaining = remaining_after / (bins + 1e-10)\n    \n    logistic_utility = 1 / (1 + np.exp(-8 * (normalized_remaining - 0.4)))\n    \n    overcapacity_penalty = np.where(bins > 1.8 * item, -1500 * np.exp(-(bins - 2.2 * item) / (0.5 * item + 1e-10)), 0)\n    \n    perfect_fit_bonus = 12000 * np.exp(-(remaining_after / (0.08 * item + 1e-10)) ** 2.5)\n    \n    utilization_efficiency = (bins - remaining_after) / (bins + 1e-10) * 75\n    \n    scores = logistic_utility * 1200 + overcapacity_penalty + perfect_fit_bonus + utilization_efficiency\n    return scores",
+          "objective": 0.01821,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function using a sigmoidal transformation of the ratio between remaining capacity and item size, combined with a hyperbolic penalty for overcapacity and a Gaussian bonus for near-perfect fits.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    ratio = remaining_after / (item + 1e-10)\n    \n    sigmoid_utility = 1 / (1 + np.exp(-5 * (ratio - 0.5)))\n    \n    overcapacity_penalty = np.where(bins > 2 * item, -1000 * np.tanh((bins - 2 * item) / item), 0)\n    \n    perfect_fit_bonus = 10000 * np.exp(-(remaining_after / (0.1 * item + 1e-10)) ** 2)\n    \n    capacity_efficiency = (bins - remaining_after) / (bins + 1e-10) * 50\n    \n    scores = sigmoid_utility * 1000 + overcapacity_penalty + perfect_fit_bonus + capacity_efficiency\n    return scores",
+          "objective": 0.02203,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a dynamic exponential decay penalty for underutilization, a hyperbolic reward for high utilization, and a conditional bonus for perfect fits, all modulated by the current item size relative to bin capacities.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    max_cap = np.max(bins) + item\n    util_ratio = (bins - remaining) / bins\n    \n    underutil_penalty = np.exp(-(remaining / (max_cap * 0.15)) ** 2) * -500\n    \n    hyperbolic_reward = (item * (bins - remaining)) / (remaining + 1e-10) * 0.1\n    \n    perfect_fit_bonus = np.where(remaining == 0, 1e6, 0)\n    \n    size_adaptive_mod = np.tanh(item / bins) * 200\n    \n    capacity_spread = np.exp(-np.abs(remaining - np.median(bins)) / (max_cap * 0.2)) * 50\n    \n    scores = underutil_penalty + hyperbolic_reward + perfect_fit_bonus + size_adaptive_mod + capacity_spread\n    return scores",
+          "objective": 0.02455,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm prioritizes bins with a near-perfect fit by combining a normalized fit ratio, a scaled gap penalty, and a dynamic bonus for bins that are close to the item size, while also incorporating a penalty for bins that are too large to discourage inefficient use of capacity.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Normalized fit ratio (higher when bin capacity is just enough)\n    fit_ratio = item / bins\n    \n    # Scaled gap penalty (penalizes both small and large gaps from perfect fit)\n    gap = np.abs(bins - item)\n    max_gap = np.max(gap) if np.max(gap) > 0 else 1\n    gap_penalty = gap / max_gap\n    \n    # Dynamic bonus for bins that are close to the item size\n    proximity_bonus = np.exp(-0.8 * gap / item)\n    \n    # Penalty for bins that are too large (to avoid wasting capacity)\n    size_penalty = 0.3 * (1 - np.tanh((bins - 2 * item) / item))\n    \n    # Combine all components with weighted coefficients\n    scores = (0.5 * (1 - fit_ratio)) + (0.3 * (1 - gap_penalty)) + (0.4 * proximity_bonus) - size_penalty\n    \n    # Strong bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 2.0\n    \n    return scores",
+          "objective": 0.02747,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a sigmoidal utility of normalized remaining capacity, a quadratic penalty for overcapacity, a hyperbolic bonus for near-perfect fits, and a logarithmic efficiency term based on bin utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    normalized_remaining = remaining_after / (bins + 1e-10)\n    \n    sigmoidal_utility = 1.8 / (1 + np.exp(-6 * (normalized_remaining - 0.35))) - 0.4\n    \n    overcapacity_penalty = np.where(bins > 1.6 * item, -1800 * ((bins - 1.8 * item) / (0.4 * item + 1e-10)) ** 2, 0)\n    \n    perfect_fit_bonus = 9500 / (1 + (remaining_after / (0.06 * item + 1e-10)) ** 3.2)\n    \n    utilization_efficiency = 85 * np.log1p((bins - remaining_after) / (bins + 1e-10))\n    \n    scores = sigmoidal_utility * 1350 + overcapacity_penalty + perfect_fit_bonus + utilization_efficiency\n    return scores",
+          "objective": 0.03039,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function employs adaptive weighting of bin utilization skewness, dynamic exponential decay for residual capacity alignment, probabilistic future fit estimation with non-linear scaling, and a multi-component penalty system for oversized and underutilized bins, while prioritizing near-perfect fits and incorporating a utilization-dependent balancing factor.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = np.max(bins) if bins.size > 0 else 0\n    normalized_residual = bins / max_capacity\n    \n    # Adaptive weighting based on utilization skewness\n    util_skew = np.mean(np.power(normalized_residual - np.mean(normalized_residual), 3))\n    adaptive_weight = 0.4 * (1.0 - np.tanh(2.0 * util_skew))\n    \n    # Dynamic exponential decay for residual capacity alignment\n    decay_factor = 1.0 - np.exp(-3.2 * np.std(normalized_residual))\n    \n    # Enhanced fit score with non-linear scaling\n    fit_score = np.exp(-2.8 * np.power(np.abs(bins - item) / max_capacity, 0.8))\n    \n    # Multi-component penalty for oversized bins\n    oversize_penalty = 1.0 / (1.0 + np.exp(-1.8 * (bins - 2.2 * item) / max_capacity))\n    relative_oversize = np.where(bins > item, (bins - item) / item, 0)\n    size_penalty = 0.6 * oversize_penalty + 0.4 * np.tanh(relative_oversize)\n    \n    # Probabilistic future packing potential\n    future_potential = np.where(bins > item, np.power((bins - item) / bins, 0.6), 0)\n    \n    # Utilization factor with adaptive scaling\n    util_factor = 1.0 - np.power(normalized_residual, 0.65 + 0.15 * decay_factor)\n    \n    # Combine components with dynamic adaptive weights\n    w1 = 0.32 * adaptive_weight\n    w2 = 0.28 * (1.0 - adaptive_weight)\n    w3 = 0.22 * decay_factor\n    w4 = 0.18 * (1.0 - decay_factor)\n    \n    scores = (w1 * fit_score + \n              w2 * (1.0 - size_penalty) + \n              w3 * future_potential + \n              w4 * util_factor)\n    \n    # Strong bonus for near-perfect fits\n    near_perfect = np.abs(bins - item) < 0.05 * max_capacity\n    perfect_bonus = 1.5 * np.exp(-15.0 * np.abs(bins - item) / max_capacity)\n    scores[near_perfect] += perfect_bonus[near_perfect]\n    \n    # Utilization-dependent underutilization penalty\n    underutil_penalty = np.where(bins > 0.75 * max_capacity, 0, -0.6 * np.power(1.0 - bins/max_capacity, 1.2))\n    scores += underutil_penalty\n    \n    # Exclude completely empty bins (max capacity)\n    scores[bins == max_capacity] = -np.inf\n    \n    return scores",
+          "objective": 0.03159,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function integrates dynamic bin state evaluation through normalized residual capacity, adaptive exponential decay for bin selection based on current utilization distribution, probabilistic future fit estimation via item-bin size ratio, and a non-linear penalty for bins that are too large, all while emphasizing perfect fits and discouraging underutilized bins.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = np.max(bins) if bins.size > 0 else 0\n    normalized_residual = bins / max_capacity\n    \n    # Dynamic weighting based on current utilization distribution\n    util_mean = np.mean(normalized_residual)\n    decay_factor = 1.0 - np.exp(-2.5 * util_mean)\n    \n    # Exponential preference for bins with capacity close to item\n    fit_score = np.exp(-3.0 * np.abs(bins - item) / max_capacity)\n    \n    # Penalty for bins that are excessively large\n    size_penalty = 1.0 / (1.0 + np.exp(-2.0 * (bins - 2.5 * item) / max_capacity))\n    \n    # Future packing potential estimation\n    future_potential = np.where(bins > item, (bins - item) / bins, 0)\n    \n    # Utilization factor with non-linear scaling\n    util_factor = 1.0 - np.power(normalized_residual, 0.7)\n    \n    # Combine components with dynamic weights\n    w1 = 0.35 * decay_factor\n    w2 = 0.25 * (1.0 - decay_factor)\n    w3 = 0.20\n    w4 = 0.20 * util_mean\n    \n    scores = (w1 * fit_score + \n              w2 * (1.0 - size_penalty) + \n              w3 * future_potential + \n              w4 * util_factor)\n    \n    # Strong bonus for perfect fit\n    perfect_fit = (bins == item)\n    scores[perfect_fit] += 2.0\n    \n    # Penalize bins that are too empty\n    empty_penalty = np.where(bins > 0.8 * max_capacity, 0, -0.5 * (1.0 - bins/max_capacity))\n    scores += empty_penalty\n    \n    # Exclude bins that are completely empty (max capacity)\n    scores[bins == max_capacity] = -np.inf\n    \n    return scores",
+          "objective": 0.03189,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines logarithmic sensitivity to remaining capacity, exponential penalty for near-empty bins, adaptive weighting based on global bin states, and a dynamic bonus for perfect and near-perfect fits.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_cap = np.max(bins) + item\n    remaining_after = bins - item\n    util_ratio = 1 - (bins / max_cap)\n    \n    log_sensitivity = np.log1p(remaining_after / item)\n    \n    empty_penalty = np.exp(-remaining_after / (max_cap * 0.05))\n    \n    global_mean = np.mean(bins)\n    adaptive_weight = 1.0 / (1.0 + np.exp(-(bins - global_mean) / (global_mean * 0.1)))\n    \n    perfect_bonus = np.where(remaining_after == 0, 2.0, 0)\n    near_perfect = np.where((remaining_after > 0) & (remaining_after <= item * 0.1), 1.0, 0)\n    \n    capacity_variance = 1.0 / (1.0 + np.var(bins) / (max_cap * 0.1))\n    \n    scores = (log_sensitivity * 0.3 + \n              (1 - empty_penalty) * 0.4 * adaptive_weight + \n              (perfect_bonus + near_perfect) * 0.3) * capacity_variance\n    \n    max_capacity_mask = (bins == max_cap - item)\n    scores[max_capacity_mask] = -np.inf\n    \n    return scores",
+          "objective": 0.0336,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines the inverse of remaining capacity, a penalty for bins with capacity close to the maximum, and a bonus for bins that would be perfectly filled by the item.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = np.max(bins) + item\n    remaining_after = bins - item\n    inverse_remaining = 1 / (remaining_after + 1e-10)\n    \n    penalty = np.where(bins == max_capacity - item, -1e10, 0)\n    \n    perfect_fill_bonus = np.where(remaining_after == 0, 1e5, 0)\n    \n    near_full_penalty = np.exp(-remaining_after / (max_capacity * 0.1))\n    \n    scores = inverse_remaining - near_full_penalty + perfect_fill_bonus + penalty\n    return scores",
+          "objective": 0.03421,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a logistic transformation of the normalized remaining capacity, a hyperbolic tangent penalty for overcapacity, an exponential bonus for perfect fits, and a linear efficiency term.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    normalized_ratio = remaining_after / (bins + 1e-10)\n    \n    logistic_utility = 1 / (1 + np.exp(-8 * (normalized_ratio - 0.6)))\n    \n    overcapacity_penalty = np.where(bins > 1.8 * item, -1200 * np.tanh((bins - 1.8 * item) / (0.5 * item + 1e-10)), 0)\n    \n    perfect_fit_bonus = 8500 * np.exp(-(remaining_after / (0.08 * item + 1e-10)) ** 2)\n    \n    capacity_efficiency = (bins - remaining_after) / (bins + 1e-10) * 45\n    \n    scores = logistic_utility * 950 + overcapacity_penalty + perfect_fit_bonus + capacity_efficiency\n    return scores",
+          "objective": 0.03501,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining hyperbolic tangent of normalized remaining capacity, exponential decay for large bins, a dynamic penalty for bins much larger than the item, a bonus for near-perfect fits using a Gaussian kernel, and a logarithmic term to favor moderately filled bins.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    normalized_remaining = (bins - item) / (np.max(bins) + 1e-10)\n    tanh_component = np.tanh(1.8 * (1 - normalized_remaining))\n    \n    large_bin_penalty = np.where(bins > 2.5 * item, np.exp(-(bins - 2.5 * item) / (0.8 * item + 1e-8)), 0)\n    \n    perfect_fit_bonus = 1.2 * np.exp(-((bins - item) / (0.15 * item + 1e-8)) ** 2)\n    \n    capacity_utilization = 0.3 / (1 + np.abs(bins - 1.05 * item))\n    \n    logarithmic_balance = 0.4 * np.log1p(np.minimum(bins, 5 * item) / (item + 1e-8))\n    \n    scores = tanh_component - 0.5 * large_bin_penalty + perfect_fit_bonus + capacity_utilization + logarithmic_balance\n    return scores",
+          "objective": 0.03632,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining exponential decay for near-full bins, a hyperbolic tangent penalty for underutilization, a sinusoidal term for discrete capacity tiers, a dynamic Gaussian bonus for exact fits, and a normalized item-to-bin ratio adjustment.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    max_cap = np.max(bins) + item\n    \n    exponential_decay = -np.exp(remaining / (max_cap * 0.18)) * 120\n    \n    hyperbolic_penalty = -np.tanh((max_cap - remaining) / (max_cap * 0.22)) * 180\n    \n    sinusoidal_tiers = np.sin(remaining / (max_cap * 0.15) * np.pi * 2) * 95\n    \n    gaussian_fit_bonus = np.exp(-((remaining) / (item * 0.08)) ** 4) * 350\n    \n    ratio_adjustment = np.arctan(item / (bins + 1e-8)) * (max_cap * 0.25)\n    \n    capacity_spread = -np.abs(remaining - np.percentile(bins, 40)) / (max_cap * 0.2) * 140\n    \n    scores = exponential_decay + hyperbolic_penalty + sinusoidal_tiers + gaussian_fit_bonus + ratio_adjustment + capacity_spread\n    return scores",
+          "objective": 0.03652,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function leveraging a sigmoid-based utility of normalized remaining capacity, a Gaussian bonus for perfect fits, a polynomial penalty for overcapacity, a logarithmic efficiency term, and a dynamic scaling factor based on bin utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    normalized_remaining = remaining_after / (bins + 1e-10)\n    \n    sigmoid_utility = 1 / (1 + np.exp(-12 * (normalized_remaining - 0.55))) * 1200\n    \n    perfect_fit_bonus = 9800 * np.exp(-(remaining_after / (0.07 * item + 1e-10)) ** 3)\n    \n    overcapacity_penalty = np.where(bins > 1.7 * item, -950 * ((bins - 1.7 * item) / (0.4 * item + 1e-10)) ** 1.5, 0)\n    \n    efficiency_term = 60 * np.log1p((bins - remaining_after) / (0.2 * bins + 1e-10))\n    \n    utilization_factor = (bins - remaining_after) / (bins + 1e-10)\n    dynamic_scaling = 0.8 + 0.4 * np.tanh(utilization_factor * 3 - 1.2)\n    \n    scores = (sigmoid_utility + perfect_fit_bonus + overcapacity_penalty + efficiency_term) * dynamic_scaling\n    return scores",
+          "objective": 0.03713,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Combine factors with weighted coefficients\n    scores = (0.6 * (1 - ratio)) + (0.4 * (1 - diff / np.max(diff)))\n    \n    # Apply strong bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 1.5\n    \n    return scores",
+          "objective": 0.03793,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function leveraging a logarithmic penalty for remaining capacity to encourage balanced utilization, a cosine-based oscillation term to create discrete scoring bands, a dynamic exponential incentive for bins nearing perfect fit, and a size-weighted normalization to adaptively scale the influence of the item size relative to bin capacities.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    max_cap = np.max(bins) + item\n    \n    log_penalty = -np.log1p(remaining) * 150\n    \n    oscillation_factor = np.cos(remaining / (max_cap * 0.25) * np.pi) * 75\n    \n    perfect_fit_incentive = np.exp(-(remaining / (item * 0.1)) ** 2) * 300\n    \n    size_normalization = np.tanh(item / bins) * 200\n    \n    capacity_balance = np.exp(-np.abs(remaining - np.median(bins)) / (max_cap * 0.3)) * 60\n    \n    scores = log_penalty + oscillation_factor + perfect_fit_incentive + size_normalization + capacity_balance\n    return scores",
+          "objective": 0.03823,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines a logarithmic efficiency term, a Gaussian penalty for bins with capacity near the item size, a hyperbolic tangent utilization reward, and a hard penalty for full bins with optimized parameters.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    log_efficiency = np.log(item / (remaining + 1e-10) + 1)\n    \n    trap_penalty = -np.exp(-((remaining - item * 0.8) / (0.3 * item)) ** 2)\n    \n    utilization = 1 - (remaining / bins)\n    tanh_util_factor = np.tanh(8 * (utilization - 0.9))\n    \n    full_bin_penalty = np.where(bins == bins.max(), -1e10, 0)\n    \n    scores = 4 * log_efficiency + 6 * trap_penalty + 3 * tanh_util_factor + full_bin_penalty\n    return scores",
+          "objective": 0.03864,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines a hyperbolic term for remaining capacity efficiency, a Gaussian penalty for bins near the item size to avoid trapping, and a sigmoid-based capacity utilization factor that rewards bins approaching perfect fill while penalizing full bins.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    hyperbolic_term = item / (remaining + 1e-10)\n    \n    near_item_penalty = -np.exp(-((remaining - item) / (0.4 * item)) ** 2)\n    \n    utilization = 1 - (remaining / bins)\n    sigmoid_factor = 1 / (1 + np.exp(-10 * (utilization - 0.8)))\n    full_bin_penalty = np.where(bins == bins.max(), -1e8, 0)\n    \n    scores = hyperbolic_term + 3 * near_item_penalty + 2 * sigmoid_factor + full_bin_penalty\n    return scores",
+          "objective": 0.03924,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines a logarithmic term for capacity efficiency, an exponential penalty for bins with remaining capacity close to the item size to prevent trapping, a polynomial utilization reward for bins approaching optimal fill, and a hard penalty for bins at maximum capacity.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    log_efficiency = np.log(item / (remaining + 1e-10) + 1)\n    \n    trap_penalty = -np.exp(-((remaining - item) / (0.3 * item)) ** 2)\n    \n    utilization = 1 - (remaining / bins)\n    poly_util_factor = 2 * (utilization ** 3) - 3 * (utilization ** 2) + 1\n    \n    full_bin_penalty = np.where(bins == bins.max(), -1e10, 0)\n    \n    scores = 2 * log_efficiency + 4 * trap_penalty + 1.5 * poly_util_factor + full_bin_penalty\n    return scores",
+          "objective": 0.03934,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines a weighted harmonic mean of item size and remaining capacity, with exponential bonuses for perfect and near-perfect fits, logarithmic penalties for poor utilization, and a dynamic weighting factor based on bin capacity utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after = bins - item\n    max_capacity = np.max(bins) + item\n    \n    harmonic_component = 2 * item * remaining_after / (item + remaining_after + 1e-10)\n    \n    perfect_fit_bonus = np.where(remaining_after == 0, 1e9, 0)\n    \n    near_perfect_bonus = np.exp(-(remaining_after / (max_capacity * 0.03)) ** 2) * 2e3\n    \n    utilization_factor = (bins - remaining_after) / (bins + 1e-10)\n    utilization_bonus = np.log1p(utilization_factor * 100) * 50\n    \n    poor_utilization_penalty = np.where(remaining_after > bins * 0.8, -1e4 * (remaining_after / bins), 0)\n    \n    capacity_weight = 1.0 + (bins / max_capacity) * 0.5\n    \n    scores = (harmonic_component * capacity_weight + \n             perfect_fit_bonus + \n             near_perfect_bonus + \n             utilization_bonus + \n             poor_utilization_penalty)\n    \n    return scores",
+          "objective": 0.03944,
+          "other_inf": null
+     }
+]

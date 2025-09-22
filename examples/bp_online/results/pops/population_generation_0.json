@@ -1,0 +1,104 @@
+[
+     {
+          "algorithm": "Novel score function combines the inverse of remaining capacity, a penalty for bins with capacity close to the maximum, and a bonus for bins that would be perfectly filled by the item.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = np.max(bins) + item\n    remaining_after = bins - item\n    inverse_remaining = 1 / (remaining_after + 1e-10)\n    \n    penalty = np.where(bins == max_capacity - item, -1e10, 0)\n    \n    perfect_fill_bonus = np.where(remaining_after == 0, 1e5, 0)\n    \n    near_full_penalty = np.exp(-remaining_after / (max_capacity * 0.1))\n    \n    scores = inverse_remaining - near_full_penalty + perfect_fill_bonus + penalty\n    return scores",
+          "objective": 0.03421,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines bin utilization efficiency, future packing potential via gap analysis, and adaptive weighting based on current bin states to minimize total bins used.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = bins.max() if bins.size > 0 else 0\n    util_ratio = (max_capacity - bins) / max_capacity\n    gap_ratio = (bins - item) / max_capacity\n    future_potential = np.where(bins - item > 0, (bins - item) / max_capacity, 0)\n    \n    w1 = 0.4 + 0.3 * (1 - util_ratio.mean())\n    w2 = 0.3 + 0.2 * np.tanh(util_ratio.mean() - 0.5)\n    w3 = 0.3 - 0.1 * np.tanh(util_ratio.mean() - 0.7)\n    \n    scores = w1 * util_ratio + w2 * gap_ratio + w3 * future_potential\n    scores[bins == max_capacity] = -np.inf\n    \n    return scores",
+          "objective": 0.03984,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel algorithm: The score function combines the bin's remaining capacity, the item size, and a penalty for bins with large remaining capacities to encourage efficient packing and minimize the number of used bins, while also considering the potential waste if the bin is nearly full.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_capacity = bins\n    penalty = np.where(remaining_capacity == item, 0, 1 / (remaining_capacity - item + 1))\n    efficiency = item / remaining_capacity\n    waste_penalty = np.where(remaining_capacity - item < item, 0.5, 0)\n    scores = efficiency - penalty + waste_penalty\n    return scores",
+          "objective": 0.04538,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm calculates scores by combining a bin's remaining capacity, the item-to-bin size ratio, and a penalty for bins that are too large, aiming to prioritize bins that fit the item snugly while avoiding underutilization and oversized bins.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate the ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate the absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Calculate a penalty term for bins with capacity much larger than the item\n    # Using a sigmoid-like function to penalize bins that are too large\n    penalty = 1 / (1 + np.exp(-(bins - 2 * item)))\n    \n    # Combine the factors: \n    # - Higher ratio means better fit (but we want to minimize it for scoring, so we use 1-ratio)\n    # - Smaller difference means better fit\n    # - Lower penalty means the bin is not excessively large\n    scores = (1 - ratio) + (1 - diff / np.max(diff)) + (1 - penalty)\n    \n    # Adjust scores for bins that are exactly the item size (perfect fit)\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 2.0  # Bonus for perfect fit\n    \n    # Ensure bins that are exactly at maximum capacity (if any) get minimum score\n    # This is handled by the input constraint that bins must be larger than item size\n    \n    return scores",
+          "objective": 0.04769,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining bin capacity utilization, future packing potential via a lookahead penalty based on remaining capacity after assignment, and a dynamic weighting that prioritizes bins that are nearly full but avoids creating new bins unnecessarily.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_after_assignment = bins - item\n    utilization_after = 1 - (remaining_after_assignment / bins)\n    \n    penalty_factor = np.where(remaining_after_assignment > 0, \n                             1 / (1 + np.sqrt(remaining_after_assignment)), \n                             0)\n    \n    lookahead_penalty = np.where(remaining_after_assignment > 0,\n                                np.exp(-remaining_after_assignment / np.mean(bins)),\n                                1)\n    \n    scores = utilization_after * penalty_factor * lookahead_penalty\n    \n    return scores",
+          "objective": 0.05071,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines the reciprocal of remaining capacity, a penalty for bins with capacity too close to the item size, and a bonus for bins that are nearly full to encourage consolidation.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_capacities = bins\n    reciprocal_scores = 1.0 / remaining_capacities\n    penalty = np.where((remaining_capacities > item) & (remaining_capacities < 1.5 * item), \n                       -0.5 * (1.5 * item - remaining_capacities), 0)\n    consolidation_bonus = np.where(remaining_capacities < 2 * item, \n                                   (2 * item - remaining_capacities) / (2 * item), 0)\n    scores = reciprocal_scores + penalty + consolidation_bonus\n    return scores",
+          "objective": 0.05121,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm calculates scores by combining a bin's remaining capacity, the item's fit relative to the bin's average capacity, and a penalty for bins that are too large compared to the item, all while ensuring bins at maximum capacity are never chosen.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_cap = np.max(bins)\n    avg_cap = np.mean(bins)\n    fit_ratio = item / bins\n    penalty = np.where(bins > 2 * item, 1.0 / (bins - item + 1), 1.0)\n    scores = (bins / max_cap) * (1 - fit_ratio) * penalty\n    scores[bins == max_cap] = -np.inf\n    return scores",
+          "objective": 0.09981,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel algorithm: The score function combines the bin's remaining capacity, the item-to-bin size ratio, and a penalty for bins with high remaining capacity to encourage efficient packing and minimize the number of bins used.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    ratios = item / bins\n    capacity_penalty = np.where(bins == bins.max(), 0, 1)\n    scores = (1 - ratios) * (bins - item) * capacity_penalty\n    return scores",
+          "objective": 0.13211,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines bin utilization efficiency, future packing potential via a weighted harmonic mean of current capacity and a penalty for near-full bins, with adaptive scaling based on item size relative to bin capacity.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = bins.max() if bins.size > 0 else 1\n    normalized_item = item / max_capacity\n    util_ratio = (max_capacity - bins) / max_capacity\n    penalty = np.where(bins - item >= 0, 1.0 / (1.0 + np.exp(-10 * (bins - item - 0.2 * max_capacity))), -np.inf)\n    future_potential = np.where(bins > item, (bins - item) / max_capacity, 0)\n    alpha = 0.7 * (1 - normalized_item) + 0.3\n    scores = alpha * (util_ratio * penalty) + (1 - alpha) * future_potential\n    scores[bins == max_capacity] = -np.inf\n    return scores",
+          "objective": 0.13372,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm calculates scores by combining a bin's remaining capacity, the item's size, and a penalty for bins with high remaining capacity to encourage efficient packing and minimize the number of bins used.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_capacity = bins\n    penalty = np.exp(-(remaining_capacity - item) / (item + 1e-10))\n    efficiency = (remaining_capacity - item) / (remaining_capacity + 1e-10)\n    scores = penalty * efficiency\n    return scores",
+          "objective": 0.16299,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel algorithm: The score function combines the bin's remaining capacity, the item size, and a penalty for bins with large remaining capacities to encourage efficient packing and minimize the number of bins used.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    normalized_remaining = bins / bins.max()\n    penalty = np.exp(-(bins - item) / (item + 1))\n    efficiency = (bins - item) / bins\n    scores = normalized_remaining * penalty * efficiency\n    return scores",
+          "objective": 0.40467,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combines bin efficiency, future fit potential, and a penalty for near-empty bins to minimize total bin usage.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    efficiency = item / bins\n    future_fit = np.minimum(bins - item, item) / item\n    penalty = np.where(bins - item < 2 * item, 1.0, 0.5)\n    scores = efficiency * future_fit * penalty\n    return scores",
+          "objective": 0.41553,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining bin utilization efficiency, future packing potential via gap analysis, and a penalty for near-empty bins to minimize total bin usage.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    util_ratio = (bins - item) / bins\n    gap_penalty = np.where(bins - item < item, 0, 1 - (bins - item) / bins)\n    empty_penalty = np.where(bins == bins.max(), 0, 1)\n    scores = util_ratio - 0.3 * gap_penalty + 0.2 * empty_penalty\n    return scores",
+          "objective": 0.45819,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining bin utilization efficiency, future packing potential via gap analysis, and a penalty for near-empty bins to minimize total bin usage.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    util_ratio = (bins - item) / bins\n    gap_ratio = (bins - item) / item\n    penalty = np.where(bins - item < 2 * item, 0, -1e6)\n    scores = util_ratio + 0.5 * np.log1p(gap_ratio) + penalty\n    return scores",
+          "objective": 0.63779,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining bin utilization efficiency, future packing potential via a look-ahead penalty term, and a tie-breaking mechanism favoring bins with capacities just above the item size.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    util_scores = (bins - item) / bins\n    penalty = np.where(bins > 2 * item, 0.5 * (bins - 2 * item) / bins, 0)\n    tie_breaker = 1 / (1 + np.abs(bins - 1.5 * item))\n    scores = util_scores - penalty + 0.1 * tie_breaker\n    return scores",
+          "objective": 0.6396,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel algorithm: The score function combines the principles of Best Fit by maximizing the remaining capacity after assignment to promote tight packing, while incorporating a dynamic penalty based on the bin's current utilization relative to its maximum capacity to discourage premature use of large bins, and adds a stochastic exploration factor to avoid local minima in complex packing scenarios.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    max_capacity = np.max(bins) + item\n    current_utilization = (max_capacity - bins) / max_capacity\n    remaining_after_assignment = bins - item\n    tight_fit_score = remaining_after_assignment / max_capacity\n    utilization_penalty = np.exp(-5 * current_utilization)\n    exploration_factor = 0.01 * np.random.random(len(bins))\n    \n    scores = tight_fit_score * utilization_penalty + exploration_factor\n    return scores",
+          "objective": 1.51524,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel algorithm: The score function combines the bin's remaining capacity, the item-to-bin size ratio, and a penalty for bins with exactly the item size remaining, while prioritizing bins that are nearly full to minimize fragmentation and future bin usage.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining_ratios = bins / item\n    penalty = np.where(bins == item, -1000, 0)\n    fill_scores = bins * (1 - np.abs(1 - remaining_ratios) / (remaining_ratios + 1e-10))\n    scores = fill_scores + penalty\n    return scores",
+          "objective": 1.51534,
+          "other_inf": null
+     }
+]

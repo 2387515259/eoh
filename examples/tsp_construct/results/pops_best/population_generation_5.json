@@ -1,0 +1,6 @@
+{
+     "algorithm": "The algorithm selects the next node by calculating a weighted score that combines the distance to the current node and the distance to the destination node, with an exponential decay factor applied to the destination distance, and adds a random perturbation to explore alternative paths.",
+     "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weighted_scores = 0.7 * current_distances + 0.3 * np.exp(-destination_distances / np.mean(destination_distances))\n    perturbation = 1 + 0.15 * np.random.rand(len(unvisited_nodes))\n    perturbed_scores = weighted_scores * perturbation\n    \n    min_index = np.argmin(perturbed_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+     "objective": 6.14012,
+     "other_inf": null
+}

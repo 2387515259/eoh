@@ -1,0 +1,6 @@
+{
+     "algorithm": "```",
+     "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    ratio_scores = current_distances / (destination_distances + 1e-10)\n    min_index = np.argmin(ratio_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+     "objective": 6.30341,
+     "other_inf": null
+}

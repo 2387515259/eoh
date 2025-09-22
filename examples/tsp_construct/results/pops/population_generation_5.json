@@ -1,0 +1,62 @@
+[
+     {
+          "algorithm": "The algorithm selects the next node by calculating a weighted score that combines the distance to the current node and the distance to the destination node, with an exponential decay factor applied to the destination distance, and adds a random perturbation to explore alternative paths.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weighted_scores = 0.7 * current_distances + 0.3 * np.exp(-destination_distances / np.mean(destination_distances))\n    perturbation = 1 + 0.15 * np.random.rand(len(unvisited_nodes))\n    perturbed_scores = weighted_scores * perturbation\n    \n    min_index = np.argmin(perturbed_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.14012,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm selects the next node by calculating a weighted score that balances proximity to the current node with progress toward the destination, using an exponential decay factor to control the influence of each distance component.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    alpha = 0.7\n    beta = 0.3\n    scores = alpha * current_distances + beta * np.exp(-destination_distances / np.mean(destination_distances))\n    \n    min_index = np.argmin(scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.20664,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    ratio_scores = current_distances / (destination_distances + 1e-10)\n    min_index = np.argmin(ratio_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.30341,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weighted_scores = current_distances - 0.4 * destination_distances\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.32771,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm selects the next node by calculating a weighted score that combines proximity to the current node, alignment with the direction toward the destination, and a bonus for nodes that are closer to the destination than the current node, then chooses the node with the minimum score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    direct_distance = distance_matrix[current_node, destination_node]\n    \n    direction_scores = np.abs(current_distances - destination_distances + direct_distance)\n    bonus_scores = np.maximum(0, direct_distance * 0.8 - destination_distances)\n    weighted_scores = current_distances + 0.5 * direction_scores - 0.6 * bonus_scores\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.34159,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm selects the next node by calculating a weighted score that combines proximity to the current node and alignment with the direction toward the destination, then chooses the node with the minimum score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    direct_distance = distance_matrix[current_node, destination_node]\n    \n    direction_scores = np.abs(current_distances - destination_distances + direct_distance)\n    weighted_scores = current_distances + 0.5 * direction_scores\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.38278,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Select the next node by maximizing a score that balances the proximity to the current node and the progress made toward the destination, using a ratio of distance saved to distance traveled.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    direct_distance = distance_matrix[current_node, destination_node]\n    current_to_candidate = distance_matrix[current_node, unvisited_nodes]\n    candidate_to_dest = distance_matrix[unvisited_nodes, destination_node]\n    \n    distance_saved = direct_distance + candidate_to_dest - current_to_candidate\n    progress_score = distance_saved / (current_to_candidate + 1e-10)\n    \n    max_index = np.argmax(progress_score)\n    next_node = unvisited_nodes[max_index]\n    \n    return next_node",
+          "objective": 6.4169,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    weighted_scores = current_distances - 0.3 * destination_distances\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.44821,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm selects the next node by calculating a weighted score that combines proximity to the current node, alignment with the direction toward the destination, and a penalty for nodes that would lead away from the destination, then chooses the node with the minimum score.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    direct_distance = distance_matrix[current_node, destination_node]\n    \n    direction_scores = np.abs(current_distances - destination_distances + direct_distance)\n    penalty_scores = np.maximum(0, destination_distances - direct_distance)\n    weighted_scores = 0.7 * current_distances + 0.4 * direction_scores + 0.3 * penalty_scores\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.50575,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm selects the next node by calculating a weighted harmonic mean of distances to the current and destination nodes, with weights determined by the node's proximity to the centroid of unvisited nodes and a distance penalty factor.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    if len(unvisited_nodes) == 0:\n        return destination_node\n    \n    current_distances = distance_matrix[current_node, unvisited_nodes]\n    destination_distances = distance_matrix[destination_node, unvisited_nodes]\n    \n    centroid_distances = np.mean(distance_matrix[unvisited_nodes][:, unvisited_nodes], axis=1)\n    weights = 1 / (centroid_distances + 1e-10)\n    \n    harmonic_mean = 2 / (1/(current_distances + 1e-10) + 1/(destination_distances + 1e-10))\n    weighted_scores = harmonic_mean * weights * (1 + 0.5 * np.log1p(current_distances))\n    \n    min_index = np.argmin(weighted_scores)\n    next_node = unvisited_nodes[min_index]\n    \n    return next_node",
+          "objective": 6.52713,
+          "other_inf": null
+     }
+]

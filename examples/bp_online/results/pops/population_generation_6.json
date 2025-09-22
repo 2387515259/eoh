@@ -1,0 +1,122 @@
+[
+     {
+          "algorithm": "The new algorithm uses a combination of a shifted logistic function to reward bins with moderate remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean to balance efficiency and capacity utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    logistic_utility = 820 / (1 + np.exp(-10 * (normalized_remaining - 0.22)))\n    \n    fit_tolerance = np.abs(remaining) / (item + 1e-10)\n    gaussian_bonus = 1950 * np.exp(-(fit_tolerance / 0.035) ** 2.8)\n    \n    size_ratio = bins / (item + 1e-10)\n    log_penalty = -1100 * np.log1p(np.maximum(0, size_ratio - 3.2))\n    \n    geometric_mean = np.sqrt(bins * item)\n    dynamic_adjust = 180 * np.log1p(geometric_mean / np.mean(bins)) * (0.8 - normalized_remaining)\n    \n    scores = logistic_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00755,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a sigmoid utility for normalized remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean of bin and item sizes to encourage efficient utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 * (1 / (1 + np.exp(-9.2 * (normalized_remaining - 0.22))))\n    \n    fit_deviation = np.abs(remaining) / item\n    gaussian_bonus = 1850 * np.exp(-(fit_deviation ** 2) / (2 * 0.019 ** 2))\n    \n    size_ratio = bins / item\n    log_penalty = -880 * np.log1p(np.maximum(0, size_ratio - 3.1))\n    \n    geometric_mean = np.sqrt(bins * item)\n    mean_bin_size = np.mean(bins)\n    dynamic_adjust = 240 * np.log1p(geometric_mean / mean_bin_size) * (1.6 - normalized_remaining)\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00845,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a sigmoidal utility for normalized remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean of bin and item sizes to encourage balanced utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 / (1 + np.exp(-8.2 * (normalized_remaining - 0.22)))\n    \n    fit_deviation = np.abs(remaining) / item\n    gaussian_bonus = 1850 * np.exp(-(fit_deviation / 0.035) ** 2.8)\n    \n    size_ratio = bins / item\n    log_penalty = -1100 * np.log1p(np.maximum(0, size_ratio - 3.2))\n    \n    geometric_mean = np.sqrt(bins * item)\n    mean_bin_size = np.mean(bins)\n    dynamic_adjust = 190 * np.log1p(geometric_mean / mean_bin_size) * (1.3 - normalized_remaining)\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00865,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 * (1 / (1 + np.exp(-9.2 * (normalized_remaining - 0.22))))\n    \n    fit_deviation = np.abs(remaining) / bins\n    gaussian_bonus = 1850 * np.exp(-(fit_deviation ** 2) / (2 * 0.019 ** 2))\n    \n    size_ratio = bins / item\n    log_penalty = -880 * np.log1p(np.maximum(0, size_ratio - 3.1))\n    \n    geometric_mean = np.sqrt(bins * item)\n    mean_bin_size = np.mean(bins)\n    dynamic_adjust = 240 * np.log1p(geometric_mean / mean_bin_size) * (1.6 - normalized_remaining)\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00875,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Combine factors with weighted coefficients\n    scores = (0.7 * (1 - ratio)) + (0.3 * (1 - diff / np.max(diff)))\n    \n    # Apply bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 0.5\n    \n    return scores",
+          "objective": 0.00885,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    # Calculate ratio of item size to bin's remaining capacity\n    ratio = item / bins\n    \n    # Calculate absolute difference between bin's remaining capacity and item size\n    diff = np.abs(bins - item)\n    \n    # Combine factors with weighted coefficients\n    scores = (0.7 * (1 - ratio)) + (0.3 * (1 - diff / np.max(diff)))\n    \n    # Apply moderate bonus for perfect fit\n    perfect_fit_mask = (bins == item)\n    scores[perfect_fit_mask] += 0.8\n    \n    return scores",
+          "objective": 0.00936,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a sigmoid utility for normalized remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean of bin and item sizes to encourage efficient utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 * (1 / (1 + np.exp(-12.5 * (normalized_remaining - 0.22))))\n    \n    fit_deviation = np.abs(remaining) / item\n    gaussian_bonus = 1850 * np.exp(-0.5 * (fit_deviation / 0.035) ** 2)\n    \n    size_ratio = bins / item\n    log_penalty = -1100 * np.log1p(np.maximum(0, size_ratio - 3.2))\n    \n    geometric_mean = np.sqrt(bins * item)\n    mean_bin_size = np.mean(bins)\n    dynamic_adjust = 240 * np.log1p(geometric_mean / mean_bin_size) * (1.6 - normalized_remaining)\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00956,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a hyperbolic tangent utility for normalized capacity, an exponential bonus for perfect fits, a power-law penalty for oversized bins, and a dynamic scaling based on harmonic mean of bin capacities and item size.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    tanh_utility = 820 * np.tanh(8 * (normalized_remaining - 0.15))\n    \n    fit_ratio = remaining / item\n    exponential_bonus = 3100 * np.exp(-(np.abs(fit_ratio) / 0.03) ** 2.8)\n    \n    capacity_ratio = bins / item\n    power_penalty = -1100 * (np.maximum(0, capacity_ratio - 3.1) ** 1.3)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    dynamic_scaling = 180 * np.log1p(harmonic_mean / np.mean(bins)) * (0.8 - normalized_remaining) ** 1.5\n    \n    scores = tanh_utility + exponential_bonus + power_penalty + dynamic_scaling\n    return scores",
+          "objective": 0.00986,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    logistic_utility = 750 / (1 + np.exp(-12 * (normalized_remaining - 0.25)))\n    \n    fit_tolerance = np.abs(remaining) / item\n    gaussian_bonus = 2800 * np.exp(-(fit_tolerance / 0.04) ** 2)\n    \n    size_ratio = bins / item\n    log_penalty = -950 * np.log1p(np.maximum(0, size_ratio - 2.8))\n    \n    geometric_mean = np.sqrt(bins * item)\n    dynamic_adjust = 220 * np.log1p(geometric_mean / np.mean(bins)) * (1 - normalized_remaining)\n    \n    scores = logistic_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.00996,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    tanh_utility = 800 * np.tanh(5 * (normalized_remaining - 0.1))\n    \n    fit_ratio = remaining / item\n    exponential_bonus = 3000 * np.exp(-(fit_ratio / 0.05) ** 2)\n    \n    capacity_ratio = bins / item\n    power_penalty = -1000 * (np.maximum(0, capacity_ratio - 3) ** 1.2)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    dynamic_scaling = 200 * np.log1p(harmonic_mean / np.mean(bins)) * (1 - normalized_remaining) ** 1.5\n    \n    scores = tanh_utility + exponential_bonus + power_penalty + dynamic_scaling\n    return scores",
+          "objective": 0.01006,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a hyperbolic tangent utility for normalized remaining capacity, an exponential penalty for bins too large relative to the item, a Lorentzian bonus for near-perfect fits, and a power-law efficiency penalty that scales with bin utilization.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    utility = 680 * np.tanh(6.5 * (normalized_remaining - 0.22))\n    \n    size_penalty = -420 * np.exp(-bins / (3.8 * item + 1e-10))\n    \n    fit_bonus = 1450 / (1 + ((remaining) / (0.085 * item + 1e-10)) ** 3.2)\n    \n    efficiency_penalty = -1.15 * (bins - item) * (bins / (item + 1e-10)) ** 0.65\n    \n    scores = utility + size_penalty + fit_bonus + efficiency_penalty\n    \n    return scores",
+          "objective": 0.01036,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm uses a combination of exponential decay for tight fits, a logistic function for near-full bins, a polynomial penalty for overcapacity, and a dynamic adjustment based on the harmonic mean relative to the average bin size.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    logistic_utility = 750 / (1 + np.exp(-12 * (normalized_remaining - 0.15)))\n    \n    fit_ratio = remaining / item\n    exponential_bonus = 2800 * np.exp(-(np.abs(fit_ratio) / 0.04) ** 3.0)\n    \n    capacity_ratio = bins / item\n    polynomial_penalty = -950 * (np.maximum(0, capacity_ratio - 2.8) ** 1.3)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    dynamic_scaling = 180 * np.log1p(harmonic_mean / np.mean(bins)) * (0.85 - normalized_remaining) ** 1.4\n    \n    scores = logistic_utility + exponential_bonus + polynomial_penalty + dynamic_scaling\n    return scores",
+          "objective": 0.01046,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a logistic utility for normalized remaining capacity, a Gaussian bonus for exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean of bin utilization and item-to-bin ratio.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    logistic_utility = 750 / (1 + np.exp(-12 * (normalized_remaining - 0.25)))\n    \n    fit_tolerance = np.abs(remaining) / item\n    gaussian_bonus = 2800 * np.exp(-(fit_tolerance / 0.04) ** 3.2)\n    \n    size_ratio = bins / item\n    log_penalty = -950 * np.log1p(np.maximum(0, size_ratio - 2.8) ** 1.4)\n    \n    geometric_mean = np.sqrt(bins * item)\n    dynamic_adjust = 220 * np.log1p(geometric_mean / np.mean(bins)) * (1 - normalized_remaining) ** 1.2\n    \n    scores = logistic_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.01067,
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm combines a sigmoid-based utility for near-exact fits, a Gaussian bonus for optimal capacity utilization, a quadratic penalty for overcapacity risks, and an adaptive scaling factor based on harmonic means and bin diversity.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 / (1 + np.exp(-15 * (normalized_remaining - 0.12)))\n    \n    fit_ratio = remaining / item\n    gaussian_bonus = 3100 * np.exp(-((np.abs(fit_ratio) - 0.02) / 0.035) ** 2.8)\n    \n    capacity_ratio = bins / item\n    quadratic_penalty = -1100 * (np.maximum(0, capacity_ratio - 2.6) ** 1.5)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    bin_diversity = np.std(bins) / (np.mean(bins) + 1e-10)\n    adaptive_scaling = 220 * np.log1p(harmonic_mean / np.median(bins)) * (0.88 - normalized_remaining) ** 1.6 * (1 + 0.3 * bin_diversity)\n    \n    scores = sigmoid_utility + gaussian_bonus + quadratic_penalty + adaptive_scaling\n    return scores",
+          "objective": 0.01097,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a sigmoid utility for normalized remaining capacity, a Gaussian bonus for near-exact fits, a logarithmic penalty for oversized bins, and a dynamic adjustment based on the geometric mean of bin and item sizes to encourage efficient packing.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 * (1 / (1 + np.exp(-8.2 * (normalized_remaining - 0.15))) - 0.5)\n    \n    fit_deviation = np.abs(remaining) / item\n    gaussian_bonus = 1850 * np.exp(-(fit_deviation ** 2) / (2 * 0.019 ** 2))\n    \n    size_ratio = bins / item\n    log_penalty = -880 * np.log1p(np.maximum(0, size_ratio - 2.7))\n    \n    geometric_mean = np.sqrt(bins * item)\n    mean_bin_size = np.mean(bins)\n    dynamic_adjust = 240 * np.log1p(geometric_mean / mean_bin_size) * (1.3 - normalized_remaining)\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + dynamic_adjust\n    return scores",
+          "objective": 0.01107,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a sigmoidal utility for normalized capacity, an exponential bonus for perfect fits, a power-law penalty for oversized bins, and a dynamic adjustment based on geometric progression of bin capacities relative to item size.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    sigmoidal_utility = 680 / (1 + np.exp(-15 * (normalized_remaining - 0.22))) - 180\n    \n    fit_deviation = np.abs(remaining - 0.015 * bins) / (item + 1e-10)\n    exponential_bonus = 2800 * np.exp(-(fit_deviation / 0.035) ** 2.8)\n    \n    capacity_ratio = bins / (item + 1e-10)\n    power_penalty = -1100 * (np.maximum(0, capacity_ratio - 3.1) ** 1.4)\n    \n    geometric_progression = np.sqrt(bins * item)\n    dynamic_adjustment = 190 * np.sin(0.65 * np.pi * normalized_remaining) * np.log1p(geometric_progression / np.mean(bins)) ** 0.55\n    \n    scores = sigmoidal_utility + exponential_bonus + power_penalty + dynamic_adjustment\n    return scores",
+          "objective": 0.01117,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining sigmoid utility for normalized residual capacity, Gaussian bonus for tight fit, logarithmic penalty for oversized bins, and adaptive scaling based on geometric mean efficiency.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    sigmoid_utility = 820 * (1 / (1 + np.exp(-6.2 * (normalized_remaining - 0.15))))\n    \n    fit_deviation = remaining / item\n    gaussian_bonus = 3100 * np.exp(-(np.abs(fit_deviation) / 0.055) ** 3.2)\n    \n    capacity_excess = bins / item\n    log_penalty = -1100 * np.log1p(np.maximum(0, capacity_excess - 2.6) ** 1.7)\n    \n    geometric_mean = np.sqrt(bins * item + 1e-10)\n    mean_bin_capacity = np.mean(bins)\n    adaptive_scaling = 210 * np.log1p(geometric_mean / mean_bin_capacity) * (0.92 - normalized_remaining) ** 1.6\n    \n    scores = sigmoid_utility + gaussian_bonus + log_penalty + adaptive_scaling\n    return scores",
+          "objective": 0.01127,
+          "other_inf": null
+     },
+     {
+          "algorithm": "Novel score function combining a sigmoidal utility for normalized remaining capacity, an inverse quadratic bonus for exact fits, a logarithmic penalty for oversized bins relative to the item, and a dynamic scaling factor based on the harmonic mean of bin utilization and item-to-bin ratio.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    sigmoid_utility = 820 / (1 + np.exp(-8.2 * (normalized_remaining - 0.28)))\n    \n    fit_ratio = remaining / (item + 1e-10)\n    inverse_quadratic_bonus = 1850 / (1 + (fit_ratio / 0.037) ** 2.8)\n    \n    size_disparity = bins / (item + 1e-10)\n    log_penalty = -1100 * np.log1p(np.maximum(0, size_disparity - 2.5) ** 1.6)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    dynamic_scaling = 190 * np.log1p(harmonic_mean / np.mean(bins)) * (1 - normalized_remaining) ** 0.95\n    \n    scores = sigmoid_utility + inverse_quadratic_bonus + log_penalty + dynamic_scaling\n    return scores",
+          "objective": 0.01137,
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / bins\n    \n    tanh_utility = 800 * np.tanh(5 * (normalized_remaining - 0.1))\n    \n    fit_ratio = remaining / item\n    exponential_bonus = 3000 * np.exp(-(np.abs(fit_ratio) / 0.05) ** 2.5)\n    \n    capacity_ratio = bins / item\n    power_penalty = -1000 * (np.maximum(0, capacity_ratio - 3.0) ** 1.2)\n    \n    harmonic_mean = 2 * bins * item / (bins + item + 1e-10)\n    dynamic_scaling = 200 * np.log1p(harmonic_mean / np.mean(bins)) * (0.9 - normalized_remaining) ** 1.2\n    \n    scores = tanh_utility + exponential_bonus + power_penalty + dynamic_scaling\n    return scores",
+          "objective": 0.01147,
+          "other_inf": null
+     },
+     {
+          "algorithm": "This algorithm uses a composite of a shifted arctangent utility for normalized remaining capacity, a hyperbolic cosine-based penalty for oversized bins, a rational function bonus for exact fits, and a combined logarithmic and power-law efficiency penalty that adapts to the bin-to-item ratio.",
+          "code": "import numpy as np\n\ndef score(item, bins):\n    remaining = bins - item\n    normalized_remaining = remaining / (bins + 1e-10)\n    \n    utility = 650 * (np.arctan(10 * (normalized_remaining - 0.2)) + np.pi/2) / np.pi\n    \n    size_penalty = -420 * np.cosh(bins / (1.6 * item + 1e-10) - 2.5) ** 0.4\n    \n    fit_bonus = 1400 / (1 + 2.5 * (remaining / (0.08 * item + 1e-10)) ** 3.8)\n    \n    ratio = bins / (item + 1e-10)\n    efficiency_penalty = -0.95 * (bins - item) * (np.log1p(ratio) + 0.3 * ratio ** 1.2)\n    \n    scores = utility + size_penalty + fit_bonus + efficiency_penalty\n    \n    return scores",
+          "objective": 0.01157,
+          "other_inf": null
+     }
+]

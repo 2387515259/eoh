@@ -1,0 +1,31 @@
+----------------------------------------- 
+---              Start EoH            ---
+-----------------------------------------
+- output folder created -
+-  parameters loaded -
+{'Weibull 5k': np.float64(1987.8)}
+- Prob bp_online loaded 
+- EoH parameters loaded -
+- Evolution Start -
+- check LLM API
+remote llm api is used ...
+creating initial population:
+Traceback (most recent call last):
+  File "D:\others_code_download\EoH-main\examples\bp_online\runEoH.py", line 23, in <module>
+    evolution.run()
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\eoh\eoh.py", line 42, in run
+    method.run()
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\eoh\methods\eoh\eoh.py", line 116, in run
+    population = interface_ec.population_generation()
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\eoh\methods\eoh\eoh_interface_EC.py", line 69, in population_generation
+    _,pop = self.get_algorithm([],'i1')
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\eoh\methods\eoh\eoh_interface_EC.py", line 221, in get_algorithm
+    results = Parallel(n_jobs=self.n_p,timeout=self.timeout+15)(delayed(self.get_offspring)(pop, operator) for _ in range(self.pop_size))
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\joblib\parallel.py", line 2072, in __call__
+    return output if self.return_generator else list(output)
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\joblib\parallel.py", line 1682, in _get_outputs
+    yield from self._retrieve()
+  File "C:\Users\17839\miniconda3\envs\eoh_env\lib\site-packages\joblib\parallel.py", line 1800, in _retrieve
+    time.sleep(0.01)
+KeyboardInterrupt
+^C
